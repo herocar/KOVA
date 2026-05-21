@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍦 Heladería — Caja</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f5f2;
+  --surface:#ffffff;
+  --surface2:#f0ede8;
+  --border:#e2ddd6;
+  --text:#1a1714;
+  --text2:#6b6560;
+  --text3:#b0aaa3;
+  --accent:#d4622a;
+  --accent2:#bf5522;
+  --accent-bg:#fdf0ea;
+  --green:#2a7a4b;
+  --green-bg:#e6f5ed;
+  --green-dark:#1a5c35;
+  --blue:#1a5fa8;
+  --blue-bg:#e8f2fb;
+  --red:#c0392b;
+  --red-bg:#fdecea;
+  --amber:#a06010;
+  --amber-bg:#fef3e2;
+  --radius:12px;
+  --radius-sm:8px;
+  --shadow:0 2px 8px rgba(0,0,0,0.08);
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+
+/* HEADER */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);position:sticky;top:0;z-index:50}
+.brand{font-size:18px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px}
+.header-tabs{display:flex;gap:4px}
+.htab{padding:6px 16px;border:1px solid var(--border);border-radius:20px;cursor:pointer;font-size:13px;font-weight:500;background:var(--surface);color:var(--text2);transition:all .15s}
+.htab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* LAYOUT */
+.main{padding:20px;max-width:1000px;margin:0 auto}
+.panel{display:none}.panel.active{display:block}
+
+/* CAJA LAYOUT */
+.caja-grid{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}
+
+/* PRODUCTOS GRID */
+.cat-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;padding-left:2px}
+.cat-title:first-child{margin-top:0}
+.productos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:4px}
+.prod-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px 12px;cursor:pointer;text-align:center;transition:all .15s;position:relative}
+.prod-btn:hover{border-color:var(--accent);background:var(--accent-bg);transform:translateY(-1px);box-shadow:var(--shadow)}
+.prod-btn:active{transform:scale(.97)}
+.prod-btn.sin-stock{opacity:.45;cursor:not-allowed;pointer-events:none}
+.prod-emoji{font-size:28px;margin-bottom:6px}
+.prod-nombre{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.3}
+.prod-precio{font-size:15px;font-weight:700;color:var(--accent)}
+.prod-stock{font-size:11px;color:var(--text3);margin-top:2px}
+.stock-low .prod-stock{color:var(--amber)}
+.stock-zero .prod-stock{color:var(--red)}
+
+/* PANEL DERECHO — CAJA */
+.caja-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;position:sticky;top:72px}
+.caja-header{background:var(--accent);color:#fff;padding:14px 16px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.caja-body{padding:14px 16px}
+
+/* PEDIDO ITEMS */
+.pedido-vacio{text-align:center;color:var(--text3);padding:28px 0;font-size:13px}
+.pedido-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.pedido-item:last-child{border-bottom:none}
+.pi-nombre{flex:1;font-size:13px;font-weight:500}
+.pi-controles{display:flex;align-items:center;gap:5px}
+.pi-qty-btn{width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);cursor:pointer;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--text);transition:all .1s}
+.pi-qty-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pi-qty{font-size:14px;font-weight:600;min-width:24px;text-align:center}
+.pi-precio{font-size:13px;font-weight:700;min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.pi-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:0 2px;line-height:1;transition:color .15s}
+.pi-del:hover{color:var(--red)}
+
+/* TOTALES */
+.totales{border-top:2px solid var(--border);margin-top:10px;padding-top:10px}
+.tot-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;color:var(--text2)}
+.tot-total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;color:var(--text);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.tot-total span:last-child{color:var(--accent)}
+
+/* COBRAR SECTION */
+.cobrar-section{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.cobrar-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.recibido-wrap{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.recibido-input{flex:1;padding:10px 12px;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:18px;font-weight:700;color:var(--text);text-align:right;font-variant-numeric:tabular-nums}
+.recibido-input:focus{outline:none;border-color:var(--accent)}
+.rapidos{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.rap-btn{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:var(--surface2);cursor:pointer;font-size:12px;font-weight:600;color:var(--text);transition:all .15s}
+.rap-btn:hover{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+
+/* VUELTO */
+.vuelto-box{border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:10px;text-align:center;display:none}
+.vuelto-box.visible{display:block}
+.vuelto-box.ok{background:var(--green-bg);border:1.5px solid #b8e2c8}
+.vuelto-box.falta{background:var(--red-bg);border:1.5px solid #f5c6c4}
+.vuelto-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.vuelto-box.ok .vuelto-label{color:var(--green)}
+.vuelto-box.falta .vuelto-label{color:var(--red)}
+.vuelto-monto{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.vuelto-box.ok .vuelto-monto{color:var(--green-dark)}
+.vuelto-box.falta .vuelto-monto{color:var(--red)}
+
+/* BOTONES COBRAR */
+.btns-cobrar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn-consumidor{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-consumidor:hover{background:var(--green-dark)}
+.btn-factura{background:var(--blue-bg);color:var(--blue);border-color:#b3d4f0}
+.btn-factura:hover{background:#d6e9f8}
+.btn-cancelar{background:var(--red-bg);color:var(--red);border-color:#f5c6c4;grid-column:1/-1}
+.btn-cancelar:hover{background:#fad8d6}
+.btn-primario{background:var(--accent);color:#fff;border-color:var(--accent);font-size:14px;padding:13px}
+.btn-primario:hover{background:var(--accent2)}
+
+/* MODAL FACTURA */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border-radius:var(--radius);width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h2{font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text2);line-height:1;padding:2px 6px}
+.modal-body{padding:20px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.field input{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text);font-family:inherit}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px}
+.modal-footer .btn{flex:1}
+
+/* TICKET / FACTURA */
+.ticket-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+.ticket-box{background:#fff;border-radius:var(--radius);width:100%;max-width:420px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ticket-actions{padding:12px 16px;display:flex;gap:8px;border-bottom:1px solid var(--border);background:#fff;position:sticky;top:0;z-index:1}
+.ticket-content{font-family:'Courier New',monospace;font-size:13px;padding:20px;white-space:pre;line-height:1.7;color:#111;background:#fff}
+
+/* INVENTARIO */
+.inv-top{display:flex;gap:10px;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap}
+.inv-top .field{margin:0;flex:1;min-width:130px}
+.inv-top .field.narrow{max-width:110px}
+.cat-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cat-chip{padding:5px 12px;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;background:var(--surface2);color:var(--text2);transition:all .15s}
+.cat-chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.inv-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.inv-table th{background:var(--surface2);padding:9px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.inv-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.inv-table tr:last-child td{border-bottom:none}
+.inv-table tr:hover td{background:var(--surface2)}
+select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text);font-family:inherit;background:#fff;cursor:pointer}
+select:focus{outline:none;border-color:var(--accent)}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-Helado{background:var(--blue-bg);color:var(--blue)}
+.badge-Topping{background:var(--amber-bg);color:var(--amber)}
+.badge-Bebida{background:var(--green-bg);color:var(--green)}
+.badge-Paleta{background:#f0ebfa;color:#6a3fbf}
+.badge-Combo{background:var(--surface2);color:var(--text2)}
+
+.msg-bar{padding:9px 13px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;margin-bottom:10px;display:none}
+.msg-bar.show{display:flex;align-items:center;gap:7px}
+.msg-bar.ok{background:var(--green-bg);color:var(--green-dark);border:1px solid #b8e2c8}
+.msg-bar.err{background:var(--red-bg);color:var(--red);border:1px solid #f5c6c4}
+
+/* REPORTES */
+.rep-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.rep-metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.rep-metric-icon{font-size:22px;margin-bottom:6px}
+.rep-metric-val{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text);letter-spacing:-1px}
+.rep-metric-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-top:3px;font-weight:600}
+.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.rep-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.rep-card-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.rep-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.rep-row:last-child{border-bottom:none}
+.rep-row-icon{font-size:20px;width:28px;text-align:center}
+.rep-row-lbl{flex:1;font-size:13px;color:var(--text)}
+.rep-row-val{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.rep-row-sub{font-size:11px;color:var(--text3)}
+.rep-empty{color:var(--text3);font-style:italic;font-size:13px;padding:12px 0;text-align:center}
+.rep-hist-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.rep-hist-table th{background:var(--surface2);padding:9px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.rep-hist-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.rep-hist-table tr:last-child td{border-bottom:none}
+.rep-hist-table tr:hover td{background:var(--surface2)}
+.rep-filtros{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.rep-filtros label{font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap}
+.rep-filtros select,.rep-filtros input[type=date]{width:auto;padding:7px 11px;font-size:13px}
+.bar-wrap{margin-top:6px}
+.bar-item{margin-bottom:8px}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;color:var(--text2)}
+.bar-label span:last-child{font-weight:700;color:var(--text)}
+.bar-track{background:var(--surface2);border-radius:20px;height:10px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;background:var(--accent);transition:width .4s ease}
+.medal{font-size:18px;width:26px;text-align:center}
+
+@media(max-width:680px){
+  .caja-grid{grid-template-columns:1fr}
+  .caja-panel{position:static}
+  .btns-cobrar{grid-template-columns:1fr}
+  .btn-cancelar{grid-column:1}
+}
+@media print{
+  body *{display:none}
+  .ticket-content{display:block!important;font-size:13px;padding:0}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">🍦 <span>Heladería</span></div>
+  <div class="header-tabs">
+    <button class="htab active" onclick="showTab('caja')">🛒 Caja</button>
+    <button class="htab" onclick="showTab('inventario')">📦 Productos</button>
+    <button class="htab" onclick="showTab('reportes')">📊 Reportes</button>
+  </div>
+</header>
+
+<!-- ===== CAJA ===== -->
+<div id="tab-caja" class="panel active main">
+  <div class="caja-grid">
+
+    <!-- PRODUCTOS -->
+    <div id="menu-productos">
+      <div style="color:var(--text3);font-size:13px;font-style:italic;padding:40px;text-align:center" id="sin-productos-msg">
+        No hay productos. Ve a <strong>Productos</strong> y agrégalos.
+      </div>
+    </div>
+
+    <!-- PANEL CAJA -->
+    <div class="caja-panel">
+      <div class="caja-header">🛒 Pedido actual</div>
+      <div class="caja-body">
+        <div id="pedido-items"><div class="pedido-vacio">Toca un producto para agregarlo</div></div>
+        <div class="totales" id="totales-section" style="display:none">
+          <div class="tot-row"><span>Subtotal</span><span id="tot-sub">$0.00</span></div>
+          <div class="tot-row"><span>IVA (15%)</span><span id="tot-iva">$0.00</span></div>
+          <div class="tot-total"><span>Total</span><span id="tot-total">$0.00</span></div>
+        </div>
+
+        <div class="cobrar-section" id="cobrar-section" style="display:none">
+          <div class="cobrar-label">💵 Efectivo recibido</div>
+          <div class="recibido-wrap">
+            <input class="recibido-input" type="number" id="efectivo" placeholder="0.00" min="0" step="0.01" oninput="calcVuelto()">
+          </div>
+          <div class="rapidos" id="rapidos"></div>
+          <div class="vuelto-box" id="vuelto-box">
+            <div class="vuelto-label" id="vuelto-label">Vuelto</div>
+            <div class="vuelto-monto" id="vuelto-monto">$0.00</div>
+          </div>
+          <div class="btns-cobrar">
+            <button class="btn btn-consumidor" onclick="cobrar('consumidor')">✅ Consumidor final</button>
+            <button class="btn btn-factura" onclick="abrirModalFactura()">📄 Con factura</button>
+            <button class="btn btn-cancelar" onclick="cancelarPedido()">✕ Cancelar pedido</button>
+          </div>
+        </div>
+
+        <div id="cobrar-btn-wrap" style="margin-top:12px">
+          <button class="btn btn-primario" style="width:100%;display:none" id="btn-cobrar-show" onclick="mostrarCobrar()">💰 Cobrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INVENTARIO ===== -->
+<div id="tab-inventario" class="panel main">
+  <div class="inv-top">
+    <div class="field" style="flex:2"><label>Nombre del producto</label>
+      <input id="p-nombre" placeholder="Ej: Helado de vainilla 2 bolas">
+    </div>
+    <div class="field narrow"><label>Categoría</label>
+      <select id="p-cat">
+        <option value="Helado">🍦 Helado</option>
+        <option value="Topping">🍫 Topping</option>
+        <option value="Bebida">🥤 Bebida</option>
+        <option value="Paleta">🍭 Paleta</option>
+        <option value="Combo">🎁 Combo</option>
+      </select>
+    </div>
+    <div class="field narrow"><label>Precio ($)</label>
+      <input id="p-precio" type="number" min="0" step="0.01" placeholder="0.00">
+    </div>
+    <div class="field narrow"><label>Stock</label>
+      <input id="p-stock" type="number" min="0" placeholder="99">
+    </div>
+    <div>
+      <button class="btn btn-primario" onclick="agregarProducto()" style="padding:9px 18px;white-space:nowrap">➕ Agregar</button>
+    </div>
+  </div>
+  <div class="msg-bar" id="msg-inv"></div>
+  <table class="inv-table">
+    <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
+    <tbody id="tabla-inv"></tbody>
+  </table>
+</div>
+
+<!-- MODAL DATOS FACTURA -->
+<div class="overlay" id="modal-factura" style="display:none" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📄 Datos para factura</h2>
+      <button class="modal-close" onclick="cerrarModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Nombre completo</label><input id="f-nombre" placeholder="Ej: Juan Pérez"></div>
+      <div class="field"><label>Cédula / RUC</label><input id="f-cedula" placeholder="Ej: 0102030405"></div>
+      <div class="field"><label>Correo (opcional)</label><input id="f-correo" type="email" placeholder="correo@ejemplo.com"></div>
+      <div class="field"><label>Teléfono (opcional)</label><input id="f-telefono" placeholder="0999999999"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-primario" onclick="cobrar('factura')">✅ Emitir factura</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REPORTES ===== -->
+<div id="tab-reportes" class="panel main">
+
+  <!-- Filtros -->
+  <div class="rep-filtros">
+    <label>📅 Período:</label>
+    <select id="rep-periodo" onchange="renderReportes()">
+      <option value="hoy">Hoy</option>
+      <option value="semana">Últimos 7 días</option>
+      <option value="mes">Este mes</option>
+      <option value="todo">Todo el historial</option>
+    </select>
+    <button class="btn" style="padding:7px 14px;font-size:13px" onclick="renderReportes()">🔄 Actualizar</button>
+    <button class="btn" style="padding:7px 14px;font-size:13px;color:var(--red);background:var(--red-bg);border-color:#f5c6c4;margin-left:auto" onclick="borrarHistorial()">🗑️ Borrar historial</button>
+  </div>
+
+  <!-- Métricas -->
+  <div class="rep-metrics">
+    <div class="rep-metric">
+      <div class="rep-metric-icon">💰</div>
+      <div class="rep-metric-val" id="r-total">$0.00</div>
+      <div class="rep-metric-lbl">Total vendido</div>
+    </div>
+    <div class="rep-metric">
+      <div class="rep-metric-icon">🧾</div>
+      <div class="rep-metric-val" id="r-transacciones">0</div>
+      <div class="rep-metric-lbl">Transacciones</div>
+    </div>
+    <div class="rep-metric">
+      <div class="rep-metric-icon">📦</div>
+      <div class="rep-metric-val" id="r-unidades">0</div>
+      <div class="rep-metric-lbl">Unidades vendidas</div>
+    </div>
+    <div class="rep-metric">
+      <div class="rep-metric-icon">🧮</div>
+      <div class="rep-metric-val" id="r-ticket">$0.00</div>
+      <div class="rep-metric-lbl">Ticket promedio</div>
+    </div>
+  </div>
+
+  <!-- Grilla -->
+  <div class="rep-grid">
+    <div class="rep-card">
+      <div class="rep-card-title">💳 Ventas por método de pago</div>
+      <div id="r-metodos"></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-card-title">🏆 Top 5 productos más vendidos</div>
+      <div id="r-top"></div>
+    </div>
+  </div>
+
+  <div class="rep-card" style="margin-bottom:14px">
+    <div class="rep-card-title">📈 Ventas por categoría</div>
+    <div id="r-categorias" class="bar-wrap"></div>
+  </div>
+
+  <!-- Historial -->
+  <div class="rep-card">
+    <div class="rep-card-title" style="justify-content:space-between">
+      <span>📜 Historial de ventas</span>
+      <span id="r-hist-count" style="font-size:12px;color:var(--text3);font-weight:400"></span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="rep-hist-table">
+        <thead>
+          <tr>
+            <th>N°</th><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Cliente</th><th>Productos</th><th>Subtotal</th><th>IVA</th><th>Total</th><th>Recibido</th><th>Vuelto</th>
+          </tr>
+        </thead>
+        <tbody id="r-historial"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TICKET/FACTURA RESULTADO -->
+<div class="ticket-overlay" id="ticket-overlay" style="display:none">
+  <div class="ticket-box">
+    <div class="ticket-actions">
+      <button class="btn btn-primario" onclick="window.print()">🖨️ Imprimir</button>
+      <button class="btn" onclick="cerrarTicket()">✕ Cerrar</button>
+    </div>
+    <div class="ticket-content" id="ticket-content"></div>
+  </div>
+</div>
+
+<script>
+const IVA = 0.15;
+let productos = JSON.parse(localStorage.getItem('hld2_prods') || '[]');
+let facturas  = JSON.parse(localStorage.getItem('hld2_facts') || '[]');
+let counter   = parseInt(localStorage.getItem('hld2_cnt') || '1');
+let pedido    = []; // [{id, nombre, precio, qty}]
+let cobrarVisible = false;
+
+function save(){
+  localStorage.setItem('hld2_prods', JSON.stringify(productos));
+  localStorage.setItem('hld2_facts', JSON.stringify(facturas));
+  localStorage.setItem('hld2_cnt',   String(counter));
+}
+
+// ── TABS ──
+function showTab(t){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.htab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  const idx = ['caja','inventario','reportes'].indexOf(t);
+  document.querySelectorAll('.htab')[idx].classList.add('active');
+  if(t==='inventario') renderInv();
+  if(t==='reportes') renderReportes();
+}
+
+// ── MENÚ DE PRODUCTOS (CAJA) ──
+const emojis = {Helado:'🍦',Topping:'🍫',Bebida:'🥤',Paleta:'🍭',Combo:'🎁'};
+const orden  = ['Helado','Paleta','Bebida','Topping','Combo'];
+
+function renderMenu(){
+  const wrap = document.getElementById('menu-productos');
+  if(!productos.length){
+    document.getElementById('sin-productos-msg').style.display='';
+    wrap.innerHTML='<div style="color:var(--text3);font-size:14px;font-style:italic;padding:40px;text-align:center">No hay productos. Ve a <strong>Productos</strong> y agrégalos.</div>';
+    return;
+  }
+  let html='';
+  orden.forEach(cat=>{
+    const lista = productos.filter(p=>p.categoria===cat);
+    if(!lista.length) return;
+    html+=`<div class="cat-title">${emojis[cat]} ${cat}s</div><div class="productos-grid">`;
+    lista.forEach(p=>{
+      const sc = p.stock===0?'sin-stock':p.stock<=3?'stock-low':'';
+      html+=`<button class="prod-btn ${sc}" onclick="agregarAlPedido(${p.id})">
+        <div class="prod-emoji">${emojis[p.categoria]}</div>
+        <div class="prod-nombre">${esc(p.nombre)}</div>
+        <div class="prod-precio">$${p.precio.toFixed(2)}</div>
+        <div class="prod-stock">${p.stock===0?'Sin stock':p.stock<=3?`Solo ${p.stock} disponibles`:`Stock: ${p.stock}`}</div>
+      </button>`;
+    });
+    html+='</div>';
+  });
+  wrap.innerHTML=html;
+}
+
+// ── PEDIDO ──
+function agregarAlPedido(id){
+  const p = productos.find(x=>x.id===id);
+  if(!p || p.stock<=0) return;
+  const item = pedido.find(x=>x.id===id);
+  if(item){
+    const enPedido = item.qty;
+    if(enPedido >= p.stock){ showToast('Stock máximo alcanzado','err'); return; }
+    item.qty++;
+  } else {
+    pedido.push({id:p.id, nombre:p.nombre, precio:p.precio, qty:1});
+  }
+  renderPedido();
+}
+
+function cambiarQty(id, delta){
+  const item = pedido.find(x=>x.id===id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty <= 0) pedido = pedido.filter(x=>x.id!==id);
+  renderPedido();
+}
+
+function quitarItem(id){
+  pedido = pedido.filter(x=>x.id!==id);
+  renderPedido();
+}
+
+function calcTotales(){
+  const sub = pedido.reduce((s,i)=>s+i.precio*i.qty,0);
+  const iva  = sub*IVA;
+  const tot  = sub+iva;
+  return {sub,iva,tot};
+}
+
+function renderPedido(){
+  const el = document.getElementById('pedido-items');
+  const totSec = document.getElementById('totales-section');
+  const cobSec = document.getElementById('cobrar-section');
+  const btnCob = document.getElementById('btn-cobrar-show');
+
+  if(!pedido.length){
+    el.innerHTML='<div class="pedido-vacio">Toca un producto para agregarlo</div>';
+    totSec.style.display='none';
+    cobSec.style.display='none';
+    btnCob.style.display='none';
+    cobrarVisible=false;
+    document.getElementById('vuelto-box').classList.remove('visible');
+    return;
+  }
+
+  el.innerHTML = pedido.map(i=>`
+    <div class="pedido-item">
+      <span class="pi-nombre">${esc(i.nombre)}</span>
+      <div class="pi-controles">
+        <button class="pi-qty-btn" onclick="cambiarQty(${i.id},-1)">−</button>
+        <span class="pi-qty">${i.qty}</span>
+        <button class="pi-qty-btn" onclick="cambiarQty(${i.id},1)">+</button>
+      </div>
+      <span class="pi-precio">$${(i.precio*i.qty).toFixed(2)}</span>
+      <button class="pi-del" onclick="quitarItem(${i.id})">✕</button>
+    </div>`).join('');
+
+  const {sub,iva,tot} = calcTotales();
+  totSec.style.display='block';
+  document.getElementById('tot-sub').textContent   = '$'+sub.toFixed(2);
+  document.getElementById('tot-iva').textContent   = '$'+iva.toFixed(2);
+  document.getElementById('tot-total').textContent = '$'+tot.toFixed(2);
+
+  if(!cobrarVisible){
+    btnCob.style.display='flex';
+    cobSec.style.display='none';
+  }
+
+  // botones rápidos de efectivo
+  const raps = [1,5,10,20,50];
+  const {tot:total} = calcTotales();
+  document.getElementById('rapidos').innerHTML = raps
+    .filter(v=>v>=total||v>=1)
+    .map(v=>`<button class="rap-btn" onclick="setEfectivo(${v})">$${v}</button>`)
+    .join('') + `<button class="rap-btn" onclick="setEfectivo(${tot.toFixed(2)})">Exacto</button>`;
+}
+
+function mostrarCobrar(){
+  cobrarVisible=true;
+  document.getElementById('cobrar-section').style.display='block';
+  document.getElementById('btn-cobrar-show').style.display='none';
+  document.getElementById('efectivo').value='';
+  document.getElementById('vuelto-box').classList.remove('visible');
+  document.getElementById('efectivo').focus();
+}
+
+function setEfectivo(v){
+  document.getElementById('efectivo').value=v;
+  calcVuelto();
+}
+
+function calcVuelto(){
+  const recibido = parseFloat(document.getElementById('efectivo').value)||0;
+  const {tot} = calcTotales();
+  const box = document.getElementById('vuelto-box');
+  if(!recibido){box.classList.remove('visible');return;}
+  box.classList.add('visible');
+  const diff = recibido - tot;
+  if(diff>=0){
+    box.className='vuelto-box visible ok';
+    document.getElementById('vuelto-label').textContent='Vuelto a entregar';
+    document.getElementById('vuelto-monto').textContent='$'+diff.toFixed(2);
+  } else {
+    box.className='vuelto-box visible falta';
+    document.getElementById('vuelto-label').textContent='Faltan';
+    document.getElementById('vuelto-monto').textContent='$'+Math.abs(diff).toFixed(2);
+  }
+}
+
+function cancelarPedido(){
+  if(!confirm('¿Cancelar el pedido actual?')) return;
+  pedido=[];
+  cobrarVisible=false;
+  renderPedido();
+}
+
+// ── MODALES FACTURA ──
+function abrirModalFactura(){
+  const recibido = parseFloat(document.getElementById('efectivo').value)||0;
+  const {tot} = calcTotales();
+  if(recibido < tot){ showToast('El efectivo recibido es menor al total','err'); return; }
+  document.getElementById('modal-factura').style.display='flex';
+  document.getElementById('f-nombre').focus();
+}
+function cerrarModal(){ document.getElementById('modal-factura').style.display='none'; }
+
+// ── COBRAR ──
+function cobrar(tipo){
+  const recibido = parseFloat(document.getElementById('efectivo').value)||0;
+  const {sub,iva,tot} = calcTotales();
+
+  if(recibido < tot){ showToast('El efectivo recibido es menor al total','err'); return; }
+
+  // Validar stock
+  for(const item of pedido){
+    const p = productos.find(x=>x.id===item.id);
+    if(!p || p.stock < item.qty){
+      showToast(`Stock insuficiente: ${item.nombre}`,'err');
+      cerrarModal();
+      return;
+    }
+  }
+
+  let cliente = {nombre:'Consumidor Final', cedula:'9999999999999', correo:'', telefono:''};
+  if(tipo==='factura'){
+    const nom = document.getElementById('f-nombre').value.trim();
+    const ced = document.getElementById('f-cedula').value.trim();
+    if(!nom||!ced){ showToast('Nombre y cédula son obligatorios','err'); return; }
+    cliente = {
+      nombre: nom, cedula: ced,
+      correo: document.getElementById('f-correo').value.trim(),
+      telefono: document.getElementById('f-telefono').value.trim()
+    };
+    cerrarModal();
+  }
+
+  // Descontar stock
+  pedido.forEach(item=>{
+    const p = productos.find(x=>x.id===item.id);
+    if(p) p.stock-=item.qty;
+  });
+
+  const t = new Date();
+  const factura = {
+    numero: String(counter).padStart(6,'0'),
+    fecha:  t.toLocaleDateString('es-EC'),
+    hora:   t.toLocaleTimeString('es-EC'),
+    tipo, cliente,
+    items:  JSON.parse(JSON.stringify(pedido)),
+    sub, iva, tot,
+    recibido, vuelto: recibido-tot
+  };
+  facturas.push(factura);
+  counter++;
+  save();
+
+  const itemsCopy = JSON.parse(JSON.stringify(pedido));
+  pedido=[];
+  cobrarVisible=false;
+  renderPedido();
+  renderMenu();
+
+  mostrarTicket(factura, itemsCopy);
+}
+
+// ── TICKET ──
+function mostrarTicket(f, items){
+  const S = '═'.repeat(40);
+  const s = '─'.repeat(40);
+  const c = str => str.padStart(Math.floor((40+str.length)/2)).padEnd(40);
+  const esFactura = f.tipo==='factura';
+
+  const lineas = items.map(i=>{
+    const n = i.nombre.substring(0,18).padEnd(18);
+    const q = ('x'+i.qty).padStart(4);
+    const p = ('$'+i.precio.toFixed(2)).padStart(7);
+    const t = ('$'+(i.precio*i.qty).toFixed(2)).padStart(8);
+    return n+q+p+t;
+  }).join('\n');
+
+  const txt = [
+    S,
+    c('🍦 HELADERÍA'),
+    c('RUC: 0190012345001'),
+    S,
+    (esFactura?'FACTURA':'NOTA DE VENTA')+' N°: '+f.numero,
+    'Fecha : '+f.fecha+'   Hora: '+f.hora,
+    s,
+    'Cliente : '+f.cliente.nombre,
+    'Cédula  : '+f.cliente.cedula,
+    ...(f.cliente.correo?['Correo  : '+f.cliente.correo]:[]),
+    ...(f.cliente.telefono?['Teléfono: '+f.cliente.telefono]:[]),
+    S,
+    'Producto          Cant  P.Unit   Total',
+    s,
+    lineas,
+    S,
+    'Subtotal:                    $'+f.sub.toFixed(2),
+    'IVA 15%:                     $'+f.iva.toFixed(2),
+    s,
+    'TOTAL:                       $'+f.tot.toFixed(2),
+    'RECIBIDO:                    $'+f.recibido.toFixed(2),
+    'VUELTO:                      $'+f.vuelto.toFixed(2),
+    S,
+    c('¡Gracias por su compra!'),
+    c('Vuelva pronto 🍦'),
+    S,
+  ].join('\n');
+
+  document.getElementById('ticket-content').textContent = txt;
+  document.getElementById('ticket-overlay').style.display='flex';
+}
+
+function cerrarTicket(){
+  document.getElementById('ticket-overlay').style.display='none';
+}
+
+// ── INVENTARIO ──
+function renderInv(){
+  const tb = document.getElementById('tabla-inv');
+  if(!productos.length){
+    tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px;font-style:italic">Sin productos.</td></tr>';
+    return;
+  }
+  tb.innerHTML = productos.map((p,i)=>`
+    <tr>
+      <td><strong>${esc(p.nombre)}</strong></td>
+      <td><span class="badge badge-${p.categoria}">${p.categoria}</span></td>
+      <td style="font-weight:700;font-variant-numeric:tabular-nums">$${p.precio.toFixed(2)}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="pi-qty-btn" onclick="ajustarStockInv(${i},-1)">−</button>
+          <span style="font-weight:700;min-width:28px;text-align:center">${p.stock}</span>
+          <button class="pi-qty-btn" onclick="ajustarStockInv(${i},1)">+</button>
+        </div>
+      </td>
+      <td>
+        <button class="btn" style="padding:5px 10px;font-size:12px;color:var(--red);border-color:#f5c6c4;background:var(--red-bg)" onclick="eliminar(${i})">🗑️ Eliminar</button>
+      </td>
+    </tr>`).join('');
+}
+
+function ajustarStockInv(i, delta){
+  productos[i].stock = Math.max(0, productos[i].stock+delta);
+  save(); renderInv(); renderMenu();
+}
+
+function eliminar(i){
+  if(!confirm(`¿Eliminar "${productos[i].nombre}"?`)) return;
+  productos.splice(i,1);
+  save(); renderInv(); renderMenu();
+}
+
+function agregarProducto(){
+  const nombre = document.getElementById('p-nombre').value.trim();
+  const cat    = document.getElementById('p-cat').value;
+  const precio = parseFloat(document.getElementById('p-precio').value);
+  const stock  = parseInt(document.getElementById('p-stock').value);
+  if(!nombre)              return showMsg('msg-inv','⚠️ Escribe el nombre del producto','err');
+  if(isNaN(precio)||precio<0) return showMsg('msg-inv','⚠️ Precio inválido','err');
+  if(isNaN(stock)||stock<0)   return showMsg('msg-inv','⚠️ Stock inválido','err');
+  productos.push({id:Date.now(), nombre, categoria:cat, precio, stock});
+  save(); renderInv(); renderMenu();
+  showMsg('msg-inv','✅ Producto agregado correctamente','ok');
+  ['p-nombre','p-precio','p-stock'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-nombre').focus();
+}
+
+function showMsg(id, txt, tipo){
+  const el = document.getElementById(id);
+  el.textContent=txt;
+  el.className='msg-bar show '+tipo;
+  setTimeout(()=>el.className='msg-bar',3000);
+}
+
+function showToast(txt, tipo){
+  // Reutiliza msg-inv como toast flotante simple
+  showMsg('msg-inv', txt, tipo);
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── REPORTES ──
+function filtrarFacturas(){
+  const periodo = document.getElementById('rep-periodo').value;
+  const hoy = new Date();
+  hoy.setHours(0,0,0,0);
+  return facturas.filter(f=>{
+    const partes = f.fecha.split('/');
+    // formato d/m/yyyy (es-EC)
+    const fd = new Date(partes[2], partes[1]-1, partes[0]);
+    if(periodo==='hoy'){
+      return fd.toDateString()===hoy.toDateString();
+    } else if(periodo==='semana'){
+      const hace7 = new Date(hoy); hace7.setDate(hoy.getDate()-6);
+      return fd>=hace7;
+    } else if(periodo==='mes'){
+      return fd.getMonth()===hoy.getMonth() && fd.getFullYear()===hoy.getFullYear();
+    }
+    return true;
+  });
+}
+
+function renderReportes(){
+  const lista = filtrarFacturas();
+  const totalVendido   = lista.reduce((s,f)=>s+f.tot,0);
+  const totalUnidades  = lista.reduce((s,f)=>s+f.items.reduce((a,i)=>a+i.qty,0),0);
+  const ticketPromedio = lista.length ? totalVendido/lista.length : 0;
+
+  document.getElementById('r-total').textContent        = '$'+totalVendido.toFixed(2);
+  document.getElementById('r-transacciones').textContent= lista.length;
+  document.getElementById('r-unidades').textContent     = totalUnidades;
+  document.getElementById('r-ticket').textContent       = '$'+ticketPromedio.toFixed(2);
+
+  // Métodos de pago
+  const metodos = {};
+  lista.forEach(f=>{ metodos[f.tipo==='factura'?'Factura':'Consumidor Final'] = (metodos[f.tipo==='factura'?'Factura':'Consumidor Final']||0)+f.tot; });
+  const iconM = {'Consumidor Final':'💵','Factura':'📄'};
+  document.getElementById('r-metodos').innerHTML = Object.keys(metodos).length
+    ? Object.entries(metodos).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`
+        <div class="rep-row">
+          <span class="rep-row-icon">${iconM[m]||'💰'}</span>
+          <span class="rep-row-lbl">${m}</span>
+          <span class="rep-row-val">$${v.toFixed(2)}</span>
+        </div>`).join('')
+    : '<div class="rep-empty">Sin ventas en este período.</div>';
+
+  // Top 5 productos
+  const conteo = {};
+  lista.forEach(f=>f.items.forEach(i=>{
+    if(!conteo[i.nombre]) conteo[i.nombre]={qty:0,total:0};
+    conteo[i.nombre].qty+=i.qty;
+    conteo[i.nombre].total+=i.precio*i.qty;
+  }));
+  const top = Object.entries(conteo).sort((a,b)=>b[1].qty-a[1].qty).slice(0,5);
+  const medals=['🥇','🥈','🥉','4️⃣','5️⃣'];
+  document.getElementById('r-top').innerHTML = top.length
+    ? top.map(([n,d],i)=>`
+        <div class="rep-row">
+          <span class="medal">${medals[i]}</span>
+          <span class="rep-row-lbl">${esc(n)}</span>
+          <div style="text-align:right">
+            <div class="rep-row-val">${d.qty} uds.</div>
+            <div class="rep-row-sub">$${d.total.toFixed(2)}</div>
+          </div>
+        </div>`).join('')
+    : '<div class="rep-empty">Sin ventas en este período.</div>';
+
+  // Categorías con barra
+  const cats = {};
+  lista.forEach(f=>f.items.forEach(i=>{
+    const p = productos.find(x=>x.id===i.id)||{categoria:'Otro'};
+    const cat = p.categoria||'Otro';
+    if(!cats[cat]) cats[cat]={qty:0,total:0};
+    cats[cat].qty+=i.qty;
+    cats[cat].total+=i.precio*i.qty;
+  }));
+  const maxCatTotal = Math.max(...Object.values(cats).map(c=>c.total),1);
+  const catEmojis = {Helado:'🍦',Topping:'🍫',Bebida:'🥤',Paleta:'🍭',Combo:'🎁',Otro:'📦'};
+  document.getElementById('r-categorias').innerHTML = Object.keys(cats).length
+    ? Object.entries(cats).sort((a,b)=>b[1].total-a[1].total).map(([cat,d])=>`
+        <div class="bar-item">
+          <div class="bar-label">
+            <span>${catEmojis[cat]||'📦'} ${cat} · ${d.qty} uds.</span>
+            <span>$${d.total.toFixed(2)}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(d.total/maxCatTotal*100).toFixed(1)}%"></div></div>
+        </div>`).join('')
+    : '<div class="rep-empty">Sin datos.</div>';
+
+  // Historial
+  const invertido = [...lista].reverse();
+  document.getElementById('r-hist-count').textContent = lista.length+' registros';
+  document.getElementById('r-historial').innerHTML = invertido.length
+    ? invertido.map(f=>`
+        <tr>
+          <td style="font-weight:700;font-variant-numeric:tabular-nums">#${f.numero}</td>
+          <td>${f.fecha}</td>
+          <td style="color:var(--text2);font-size:12px">${f.hora}</td>
+          <td><span class="badge ${f.tipo==='factura'?'badge-Helado':'badge-Combo'}">${f.tipo==='factura'?'Factura':'Consumidor'}</span></td>
+          <td>${esc(f.cliente.nombre)}</td>
+          <td style="font-size:12px;color:var(--text2)">${f.items.map(i=>i.nombre).join(', ').substring(0,40)}</td>
+          <td style="font-variant-numeric:tabular-nums">$${f.sub.toFixed(2)}</td>
+          <td style="font-variant-numeric:tabular-nums">$${f.iva.toFixed(2)}</td>
+          <td style="font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums">$${f.tot.toFixed(2)}</td>
+          <td style="font-variant-numeric:tabular-nums">$${f.recibido.toFixed(2)}</td>
+          <td style="font-variant-numeric:tabular-nums;color:var(--green);font-weight:600">$${f.vuelto.toFixed(2)}</td>
+        </tr>`).join('')
+    : '<tr><td colspan="11" style="text-align:center;color:var(--text3);padding:24px;font-style:italic">Sin ventas en este período.</td></tr>';
+}
+
+function borrarHistorial(){
+  if(!confirm('⚠️ ¿Borrar TODO el historial de ventas?\n\nLos productos NO se eliminarán.')) return;
+  facturas=[];
+  counter=1;
+  save();
+  renderReportes();
+}
+
+// INIT
+renderMenu();
+renderInv();
+</script>
+</body>
+</html>
